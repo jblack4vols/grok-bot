@@ -2,8 +2,8 @@
 
 The **Top 10 prompts by department** section of the Tristar Leadership Playbook
 (`#dept-prompts` in `index.html`, data in `js/data.js` under `deptPrompts`) is
-refreshed **every Monday** so it always reflects the newest Grok Bot releases
-and what the leadership team actually used that week.
+meant to be refreshed **every Monday**. The reminder is automatic; the rewrite is
+not. Someone must run the prompt below and merge the resulting PR.
 
 ## When
 
@@ -17,10 +17,10 @@ and what the leadership team actually used that week.
 
 ## Who
 
-- Owner bot: **Chief of Staff**, supported by **Newest Plugins** (new releases)
-  and **Knowledge Log** (the week’s decisions and standing preferences).
+- Any agent that can edit this repo, using the **Newest Plugins** and
+  **Knowledge Log** entries as sources.
 
-## The refresh prompt (paste into Chief of Staff)
+## The refresh prompt
 
 > Weekly Top 10 refresh for the Tristar Leadership Playbook: review this week’s
 > newest Grok Bot releases (Newest Plugins), the knowledge log, and what each
