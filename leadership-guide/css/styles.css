@@ -1277,6 +1277,10 @@ input {
     padding-bottom: 5.5rem;
   }
 
+  html {
+    scroll-padding-bottom: 5.5rem;
+  }
+
   .toast {
     bottom: 4.75rem;
   }

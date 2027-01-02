@@ -44,7 +44,18 @@
   }
 
   const pinnedBots = loadSet(PIN_STORAGE_KEY);
-  const doneCadence = loadSet(todayKey());
+  let currentDayKey = todayKey();
+  let doneCadence = loadSet(currentDayKey);
+
+  function syncCadenceDay() {
+    const key = todayKey();
+    if (key !== currentDayKey) {
+      currentDayKey = key;
+      doneCadence = loadSet(currentDayKey);
+      return true;
+    }
+    return false;
+  }
 
   const lanes = ["All", "Pinned", ...Array.from(new Set(data.bots.map((b) => b.lane)))];
 
@@ -81,11 +92,14 @@
     if (copied) {
       showToast("Copied to clipboard");
       if (triggerButton) {
-        const prev = triggerButton.textContent;
+        if (!triggerButton.dataset.origLabel) {
+          triggerButton.dataset.origLabel = triggerButton.textContent;
+        }
+        clearTimeout(triggerButton._copyTimer);
         triggerButton.textContent = "Copied";
         triggerButton.classList.add("copy-btn--copied");
-        setTimeout(() => {
-          triggerButton.textContent = prev;
+        triggerButton._copyTimer = setTimeout(() => {
+          triggerButton.textContent = triggerButton.dataset.origLabel;
           triggerButton.classList.remove("copy-btn--copied");
         }, 1200);
       }
@@ -210,9 +224,11 @@
 
     if (!filtered.length) {
       botGrid.innerHTML =
-        activeLane === "Pinned"
+        activeLane === "Pinned" && pinnedBots.size === 0
           ? `<div class="empty">No pinned bots yet. Tap “Pin” on your go-to bots to keep them here.</div>`
-          : `<div class="empty">No bots match that search. Try “denial”, “owner”, or “social”.</div>`;
+          : activeLane === "Pinned"
+            ? `<div class="empty">No pinned bots match that search. Clear the search box to see your pinned bots.</div>`
+            : `<div class="empty">No bots match that search. Try “denial”, “owner”, or “social”.</div>`;
       return;
     }
 
@@ -310,14 +326,25 @@
     const pinButton = event.target.closest("[data-pin]");
     if (pinButton) {
       const name = pinButton.getAttribute("data-pin");
-      if (pinnedBots.has(name)) {
-        pinnedBots.delete(name);
-      } else {
+      const nowPinned = !pinnedBots.has(name);
+      if (nowPinned) {
         pinnedBots.add(name);
+      } else {
+        pinnedBots.delete(name);
       }
       saveSet(PIN_STORAGE_KEY, pinnedBots);
-      renderLaneFilters();
-      renderBots();
+      const pinnedTab = laneFilters.querySelector('button[data-lane="Pinned"]');
+      if (pinnedTab) {
+        pinnedTab.textContent = `Pinned (${pinnedBots.size})`;
+      }
+      if (activeLane === "Pinned") {
+        renderBots();
+        const nextPin = botGrid.querySelector("[data-pin]");
+        (nextPin || pinnedTab)?.focus();
+      } else {
+        pinButton.setAttribute("aria-pressed", String(nowPinned));
+        pinButton.textContent = nowPinned ? "Pinned" : "Pin";
+      }
       return;
     }
 
@@ -338,6 +365,22 @@
   const cadence = document.querySelector("#cadence");
   const cadenceProgress = document.querySelector("#cadence-progress");
   const cadenceReset = document.querySelector("#cadence-reset");
+
+  function updateCadenceDom() {
+    cadence.querySelectorAll("[data-cadence-idx]").forEach((el) => {
+      const key = el.getAttribute("data-cadence-idx");
+      const isDone = doneCadence.has(key);
+      el.classList.toggle("cadence-item--done", isDone);
+      el.setAttribute("aria-checked", String(isDone));
+      const checkEl = el.querySelector(".cadence-check");
+      if (checkEl) {
+        checkEl.textContent = isDone ? "Done today" : "Tap to check off";
+      }
+    });
+    if (cadenceProgress) {
+      cadenceProgress.textContent = `${doneCadence.size} / ${data.cadence.length} done today`;
+    }
+  }
 
   function renderCadence() {
     cadence.innerHTML = data.cadence
@@ -361,20 +404,30 @@
   `;
       })
       .join("");
-    if (cadenceProgress) {
-      cadenceProgress.textContent = `${doneCadence.size} / ${data.cadence.length} done today`;
-    }
+    updateCadenceDom();
   }
 
   function toggleCadence(idx) {
+    syncCadenceDay();
     if (doneCadence.has(idx)) {
       doneCadence.delete(idx);
     } else {
       doneCadence.add(idx);
     }
-    saveSet(todayKey(), doneCadence);
-    renderCadence();
+    saveSet(currentDayKey, doneCadence);
+    updateCadenceDom();
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && syncCadenceDay()) {
+      updateCadenceDom();
+    }
+  });
+  window.addEventListener("focus", () => {
+    if (syncCadenceDay()) {
+      updateCadenceDom();
+    }
+  });
 
   cadence.addEventListener("click", (event) => {
     const item = event.target.closest("[data-cadence-idx]");
@@ -392,9 +445,10 @@
 
   if (cadenceReset) {
     cadenceReset.addEventListener("click", () => {
+      syncCadenceDay();
       doneCadence.clear();
-      saveSet(todayKey(), doneCadence);
-      renderCadence();
+      saveSet(currentDayKey, doneCadence);
+      updateCadenceDom();
       showToast("Morning checklist reset");
     });
   }
@@ -442,23 +496,31 @@
       .map((p) => `<button type="button" data-preset="${escapeHtml(p)}">${escapeHtml(p)}</button>`)
       .join("");
 
-    function renderVerbs() {
-      verbsEl.innerHTML = verbs
-        .map(
-          (v) =>
-            `<button type="button" data-verb="${v.id}" aria-pressed="${v.id === activeVerb}">${escapeHtml(v.label)}</button>`
-        )
-        .join("");
+    function syncVerbs() {
+      verbsEl.querySelectorAll("button[data-verb]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-verb") === activeVerb));
+      });
     }
 
-    function renderGuards() {
-      guardsEl.innerHTML = guards
-        .map(
-          (g) =>
-            `<button type="button" data-guard="${g.id}" aria-pressed="${activeGuards.has(g.id)}">${escapeHtml(g.label)}</button>`
-        )
-        .join("");
+    function syncGuards() {
+      guardsEl.querySelectorAll("button[data-guard]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(activeGuards.has(btn.getAttribute("data-guard"))));
+      });
     }
+
+    verbsEl.innerHTML = verbs
+      .map(
+        (v) =>
+          `<button type="button" data-verb="${v.id}" aria-pressed="${v.id === activeVerb}">${escapeHtml(v.label)}</button>`
+      )
+      .join("");
+
+    guardsEl.innerHTML = guards
+      .map(
+        (g) =>
+          `<button type="button" data-guard="${g.id}" aria-pressed="${activeGuards.has(g.id)}">${escapeHtml(g.label)}</button>`
+      )
+      .join("");
 
     function updatePreview() {
       const botName = botSelect.value;
@@ -483,7 +545,7 @@
       const btn = event.target.closest("[data-verb]");
       if (!btn) return;
       activeVerb = btn.getAttribute("data-verb");
-      renderVerbs();
+      syncVerbs();
       updatePreview();
     });
     guardsEl.addEventListener("click", (event) => {
@@ -495,12 +557,10 @@
       } else {
         activeGuards.add(id);
       }
-      renderGuards();
+      syncGuards();
       updatePreview();
     });
 
-    renderVerbs();
-    renderGuards();
     updatePreview();
   }
 
