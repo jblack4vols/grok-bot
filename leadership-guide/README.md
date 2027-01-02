@@ -1,6 +1,6 @@
 # Grok Bots Leadership Playbook
 
-Internal guide for TriStar PT leadership on how to use the Grok Bot fleet.
+Internal guide for Tristar PT leadership on how to use the Grok Bot fleet.
 
 ## Open locally
 
