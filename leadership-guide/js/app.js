@@ -492,15 +492,28 @@
       return `${values.year}-${values.month}-${values.day}`;
     }
 
+    function parseValidISODate(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+      const [y, m, d] = iso.split("-").map(Number);
+      const date = new Date(Date.UTC(y, m - 1, d, 12));
+      if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso) {
+        return null;
+      }
+      return date;
+    }
+
     function mondayISO(iso) {
-      const date = new Date(`${iso}T12:00:00Z`);
+      const date = parseValidISODate(iso);
+      if (!date) return null;
       const diff = (date.getUTCDay() + 6) % 7;
       date.setUTCDate(date.getUTCDate() - diff);
       return date.toISOString().slice(0, 10);
     }
 
     function fmtISO(iso) {
-      return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
+      const date = parseValidISODate(iso);
+      if (!date) return "";
+      return date.toLocaleDateString("en-US", {
         timeZone: "UTC",
         weekday: "short",
         month: "short",
@@ -514,11 +527,12 @@
       const meta = data.deptPromptsMeta || {};
       const updated = meta.updated || "";
       const monday = mondayISO(etTodayISO());
+      const updatedMonday = mondayISO(updated);
       deptWeek.textContent = `Week of ${fmtISO(monday)}`;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(updated)) {
+      if (updatedMonday) {
         deptUpdated.textContent = `Last verified ${fmtISO(updated)} · refreshes ${meta.cadenceDay || "Mondays"}`;
         deptUpdated.hidden = false;
-        const stale = mondayISO(updated) < monday;
+        const stale = updatedMonday < monday;
         deptFreshness.hidden = !stale;
         if (stale) {
           deptFreshness.textContent = `Refresh due — week of ${fmtISO(monday)} is not verified yet`;
@@ -526,7 +540,7 @@
       } else {
         deptUpdated.hidden = true;
         deptFreshness.hidden = false;
-        deptFreshness.textContent = "Refresh due — no verified date set";
+        deptFreshness.textContent = "Refresh due — no valid verified date set";
       }
     }
 
