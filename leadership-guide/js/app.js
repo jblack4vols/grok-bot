@@ -17,7 +17,47 @@
   let activeScenario = data.scenarios[0].id;
   let toastTimer;
 
-  const lanes = ["All", ...Array.from(new Set(data.bots.map((b) => b.lane)))];
+  const PIN_STORAGE_KEY = "grokbot.pinnedBots";
+  const todayKey = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `grokbot.cadence.${y}-${m}-${day}`;
+  };
+
+  function loadSet(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveSet(key, set) {
+    try {
+      localStorage.setItem(key, JSON.stringify(Array.from(set)));
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+  }
+
+  const pinnedBots = loadSet(PIN_STORAGE_KEY);
+  let currentDayKey = todayKey();
+  let doneCadence = loadSet(currentDayKey);
+
+  function syncCadenceDay() {
+    const key = todayKey();
+    if (key !== currentDayKey) {
+      currentDayKey = key;
+      doneCadence = loadSet(currentDayKey);
+      return true;
+    }
+    return false;
+  }
+
+  const lanes = ["All", "Pinned", ...Array.from(new Set(data.bots.map((b) => b.lane)))];
 
   function showToast(message) {
     toast.textContent = message;
@@ -28,11 +68,42 @@
     }, 1400);
   }
 
-  async function copyText(text) {
+  async function copyText(text, triggerButton) {
+    let copied = false;
     try {
       await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (copied) {
       showToast("Copied to clipboard");
-    } catch (error) {
+      if (triggerButton) {
+        if (!triggerButton.dataset.origLabel) {
+          triggerButton.dataset.origLabel = triggerButton.textContent;
+        }
+        clearTimeout(triggerButton._copyTimer);
+        triggerButton.textContent = "Copied";
+        triggerButton.classList.add("copy-btn--copied");
+        triggerButton._copyTimer = setTimeout(() => {
+          triggerButton.textContent = triggerButton.dataset.origLabel;
+          triggerButton.classList.remove("copy-btn--copied");
+        }, 1200);
+      }
+    } else {
       showToast("Copy failed — select the text instead");
     }
   }
@@ -127,20 +198,23 @@
 
   function renderLaneFilters() {
     laneFilters.innerHTML = lanes
-      .map(
-        (lane) => `
+      .map((lane) => {
+        const label = lane === "Pinned" ? `Pinned (${pinnedBots.size})` : lane;
+        return `
       <button type="button" data-lane="${escapeHtml(lane)}" aria-pressed="${lane === activeLane}">
-        ${escapeHtml(lane)}
+        ${escapeHtml(label)}
       </button>
-    `
-      )
+    `;
+      })
       .join("");
   }
 
   function renderBots() {
     const query = (searchInput.value || "").trim().toLowerCase();
     const filtered = data.bots.filter((bot) => {
-      const laneOk = activeLane === "All" || bot.lane === activeLane;
+      const laneOk =
+        activeLane === "All" ||
+        (activeLane === "Pinned" ? pinnedBots.has(bot.name) : bot.lane === activeLane);
       const hay = `${bot.name} ${bot.purpose} ${bot.example} ${bot.copy} ${bot.audience} ${bot.lane}`.toLowerCase();
       const queryOk = !query || hay.includes(query);
       return laneOk && queryOk;
@@ -149,17 +223,25 @@
     countEl.textContent = `${filtered.length} bot${filtered.length === 1 ? "" : "s"}`;
 
     if (!filtered.length) {
-      botGrid.innerHTML = `<div class="empty">No bots match that search. Try “denial”, “owner”, or “social”.</div>`;
+      botGrid.innerHTML =
+        activeLane === "Pinned" && pinnedBots.size === 0
+          ? `<div class="empty">No pinned bots yet. Tap “Pin” on your go-to bots to keep them here.</div>`
+          : activeLane === "Pinned"
+            ? `<div class="empty">No pinned bots match that search. Clear the search box to see your pinned bots.</div>`
+            : `<div class="empty">No bots match that search. Try “denial”, “owner”, or “social”.</div>`;
       return;
     }
 
     botGrid.innerHTML = filtered
-      .map(
-        (bot) => `
+      .map((bot) => {
+        const isPinned = pinnedBots.has(bot.name);
+        return `
       <article class="bot-card">
         <div class="bot-card__meta">
           <span class="bot-card__lane">${escapeHtml(bot.lane)}</span>
-          <span class="bot-card__audience">${escapeHtml(bot.audience)}</span>
+          <button class="pin-btn" type="button" data-pin="${escapeHtml(bot.name)}" aria-pressed="${isPinned}">
+            ${isPinned ? "Pinned" : "Pin"}
+          </button>
         </div>
         <h3>${escapeHtml(bot.name)}</h3>
         <p>${escapeHtml(bot.purpose)}</p>
@@ -168,8 +250,8 @@
           <button class="copy-btn" type="button" data-copy="${escapeHtml(bot.copy || bot.example)}">Copy ask</button>
         </div>
       </article>
-    `
-      )
+    `;
+      })
       .join("");
   }
 
@@ -241,9 +323,34 @@
   searchInput.addEventListener("input", renderBots);
 
   document.addEventListener("click", (event) => {
+    const pinButton = event.target.closest("[data-pin]");
+    if (pinButton) {
+      const name = pinButton.getAttribute("data-pin");
+      const nowPinned = !pinnedBots.has(name);
+      if (nowPinned) {
+        pinnedBots.add(name);
+      } else {
+        pinnedBots.delete(name);
+      }
+      saveSet(PIN_STORAGE_KEY, pinnedBots);
+      const pinnedTab = laneFilters.querySelector('button[data-lane="Pinned"]');
+      if (pinnedTab) {
+        pinnedTab.textContent = `Pinned (${pinnedBots.size})`;
+      }
+      if (activeLane === "Pinned") {
+        renderBots();
+        const nextPin = botGrid.querySelector("[data-pin]");
+        (nextPin || pinnedTab)?.focus();
+      } else {
+        pinButton.setAttribute("aria-pressed", String(nowPinned));
+        pinButton.textContent = nowPinned ? "Pinned" : "Pin";
+      }
+      return;
+    }
+
     const button = event.target.closest("[data-copy]");
     if (!button) return;
-    copyText(button.getAttribute("data-copy"));
+    copyText(button.getAttribute("data-copy"), button);
   });
 
   const navMenu = document.querySelector(".nav-menu");
@@ -256,12 +363,35 @@
   }
 
   const cadence = document.querySelector("#cadence");
-  cadence.innerHTML = data.cadence
-    .map(
-      (item) => `
-    <article class="cadence-item">
+  const cadenceProgress = document.querySelector("#cadence-progress");
+  const cadenceReset = document.querySelector("#cadence-reset");
+
+  function updateCadenceDom() {
+    cadence.querySelectorAll("[data-cadence-idx]").forEach((el) => {
+      const key = el.getAttribute("data-cadence-idx");
+      const isDone = doneCadence.has(key);
+      el.classList.toggle("cadence-item--done", isDone);
+      el.setAttribute("aria-checked", String(isDone));
+      const checkEl = el.querySelector(".cadence-check");
+      if (checkEl) {
+        checkEl.textContent = isDone ? "Done today" : "Tap to check off";
+      }
+    });
+    if (cadenceProgress) {
+      cadenceProgress.textContent = `${doneCadence.size} / ${data.cadence.length} done today`;
+    }
+  }
+
+  function renderCadence() {
+    cadence.innerHTML = data.cadence
+      .map((item, index) => {
+        const key = String(index);
+        const isDone = doneCadence.has(key);
+        return `
+    <article class="cadence-item ${isDone ? "cadence-item--done" : ""}" data-cadence-idx="${key}" role="checkbox" aria-checked="${isDone}" tabindex="0">
       <div class="cadence-item__time">${escapeHtml(item.time)}</div>
       <div>
+        <div class="cadence-check">${isDone ? "Done today" : "Tap to check off"}</div>
         <strong>${escapeHtml(item.title)}</strong>
         <p>${escapeHtml(item.detail)}</p>
         ${
@@ -271,9 +401,171 @@
         }
       </div>
     </article>
-  `
-    )
-    .join("");
+  `;
+      })
+      .join("");
+    updateCadenceDom();
+  }
+
+  function toggleCadence(idx) {
+    syncCadenceDay();
+    if (doneCadence.has(idx)) {
+      doneCadence.delete(idx);
+    } else {
+      doneCadence.add(idx);
+    }
+    saveSet(currentDayKey, doneCadence);
+    updateCadenceDom();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && syncCadenceDay()) {
+      updateCadenceDom();
+    }
+  });
+  window.addEventListener("focus", () => {
+    if (syncCadenceDay()) {
+      updateCadenceDom();
+    }
+  });
+
+  cadence.addEventListener("click", (event) => {
+    const item = event.target.closest("[data-cadence-idx]");
+    if (!item) return;
+    toggleCadence(item.getAttribute("data-cadence-idx"));
+  });
+
+  cadence.addEventListener("keydown", (event) => {
+    if (event.key !== " " && event.key !== "Enter") return;
+    const item = event.target.closest("[data-cadence-idx]");
+    if (!item) return;
+    event.preventDefault();
+    toggleCadence(item.getAttribute("data-cadence-idx"));
+  });
+
+  if (cadenceReset) {
+    cadenceReset.addEventListener("click", () => {
+      syncCadenceDay();
+      doneCadence.clear();
+      saveSet(currentDayKey, doneCadence);
+      updateCadenceDom();
+      showToast("Morning checklist reset");
+    });
+  }
+
+  function initAskBuilder() {
+    const botSelect = document.querySelector("#builder-bot");
+    const topicInput = document.querySelector("#builder-topic");
+    const presetsEl = document.querySelector("#builder-presets");
+    const verbsEl = document.querySelector("#builder-verbs");
+    const guardsEl = document.querySelector("#builder-guards");
+    const previewEl = document.querySelector("#builder-preview");
+    const copyBtn = document.querySelector("#builder-copy");
+    if (!botSelect || !previewEl) return;
+
+    const presets = [
+      "What needs a human yes before 9am?",
+      "Thursday appeals over $1k from Wednesday AR scan",
+      "Cash, labor ratio, DSCR, and top denial shift this week",
+      "Draft 3 clinic posts for Monday review",
+      "Unsigned POC backlog that could stall next week's visits",
+    ];
+    const verbs = [
+      { id: "brief", label: "Brief me first", line: "Brief me with the top 3 items and recommended next step." },
+      { id: "green", label: "Green-light draft", line: "Green-light the draft path." },
+      { id: "hold", label: "Hold", line: "Hold on action until I approve." },
+      { id: "route", label: "Route to CoS", line: "Route to Chief of Staff for triage." },
+      { id: "skip", label: "Skip / stop nagging", line: "Mark handled and stop re-asking on this item." },
+    ];
+    const guards = [
+      { id: "draft", label: "Draft only — do not send", text: "Draft only — do not send or publish externally." },
+      { id: "phi", label: "No PHI", text: "Keep patient identifiers (PHI) out of the summary." },
+      { id: "sent", label: "Check Sent first", text: "Check Sent before treating any email as still owed." },
+      { id: "pms", label: "No Prompt/PMS writes", text: "Do not post to Prompt or write off balances." },
+      { id: "sticky", label: "No sticky re-asks", text: "Skip already-decided sticky items." },
+    ];
+
+    let activeVerb = verbs[0].id;
+    const activeGuards = new Set(["draft", "phi"]);
+
+    botSelect.innerHTML = data.bots
+      .map((bot) => `<option value="${escapeHtml(bot.name)}">${escapeHtml(bot.name)} (${escapeHtml(bot.lane)})</option>`)
+      .join("");
+
+    presetsEl.innerHTML = presets
+      .map((p) => `<button type="button" data-preset="${escapeHtml(p)}">${escapeHtml(p)}</button>`)
+      .join("");
+
+    function syncVerbs() {
+      verbsEl.querySelectorAll("button[data-verb]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-verb") === activeVerb));
+      });
+    }
+
+    function syncGuards() {
+      guardsEl.querySelectorAll("button[data-guard]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(activeGuards.has(btn.getAttribute("data-guard"))));
+      });
+    }
+
+    verbsEl.innerHTML = verbs
+      .map(
+        (v) =>
+          `<button type="button" data-verb="${v.id}" aria-pressed="${v.id === activeVerb}">${escapeHtml(v.label)}</button>`
+      )
+      .join("");
+
+    guardsEl.innerHTML = guards
+      .map(
+        (g) =>
+          `<button type="button" data-guard="${g.id}" aria-pressed="${activeGuards.has(g.id)}">${escapeHtml(g.label)}</button>`
+      )
+      .join("");
+
+    function updatePreview() {
+      const botName = botSelect.value;
+      const rawTopic = (topicInput.value || "").trim() || "What needs a human yes before 9am?";
+      const topic = /[.!?]$/.test(rawTopic) ? rawTopic : `${rawTopic}.`;
+      const verb = verbs.find((v) => v.id === activeVerb) || verbs[0];
+      const guardLines = guards.filter((g) => activeGuards.has(g.id)).map((g) => g.text);
+      const assembled = [`@${botName}: ${topic}`, verb.line, ...guardLines].join(" ");
+      previewEl.textContent = assembled;
+      copyBtn.setAttribute("data-copy", assembled);
+    }
+
+    botSelect.addEventListener("change", updatePreview);
+    topicInput.addEventListener("input", updatePreview);
+    presetsEl.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-preset]");
+      if (!btn) return;
+      topicInput.value = btn.getAttribute("data-preset");
+      updatePreview();
+    });
+    verbsEl.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-verb]");
+      if (!btn) return;
+      activeVerb = btn.getAttribute("data-verb");
+      syncVerbs();
+      updatePreview();
+    });
+    guardsEl.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-guard]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-guard");
+      if (activeGuards.has(id)) {
+        activeGuards.delete(id);
+      } else {
+        activeGuards.add(id);
+      }
+      syncGuards();
+      updatePreview();
+    });
+
+    updatePreview();
+  }
+
+  renderCadence();
+  initAskBuilder();
 
   weekGrid.innerHTML = data.weekPlan
     .map(

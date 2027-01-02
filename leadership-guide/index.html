@@ -28,6 +28,7 @@
         <nav class="nav-links" aria-label="Primary">
           <a href="#examples">Examples</a>
           <a href="#prompts">Prompts</a>
+          <a href="#builder">Builder</a>
           <a href="#morning">Morning</a>
           <a href="#roles">By role</a>
           <a href="#catalog">Catalog</a>
@@ -38,6 +39,7 @@
           <div class="nav-menu__links">
             <a href="#examples">Examples</a>
             <a href="#prompts">Prompts</a>
+            <a href="#builder">Builder</a>
             <a href="#morning">Morning</a>
             <a href="#roles">By role</a>
             <a href="#catalog">Catalog</a>
@@ -65,8 +67,8 @@
             Real scenarios, copy-ready asks, and the exact decision language that keeps the fleet useful.
           </p>
           <div class="cta-row">
-            <a class="button button--primary" href="#examples">See worked examples</a>
-            <a class="button button--ghost" href="#prompts">Copy a better prompt</a>
+            <a class="button button--primary" href="#builder">Build a clean ask</a>
+            <a class="button button--ghost" href="#examples">See worked examples</a>
           </div>
         </div>
       </section>
@@ -152,14 +154,65 @@
         </div>
       </section>
 
+      <section class="section" id="builder">
+        <div class="wrap">
+          <div class="section__intro">
+            <h2>Build a clean ask</h2>
+            <p>
+              Pick a bot, tap your guardrails, and copy a ready-to-send prompt in seconds.
+            </p>
+          </div>
+          <div class="builder" id="ask-builder">
+            <div class="builder__controls">
+              <div class="builder__group">
+                <label class="builder__label" for="builder-bot">1. Target bot</label>
+                <select id="builder-bot" class="builder__select"></select>
+              </div>
+              <div class="builder__group">
+                <label class="builder__label" for="builder-topic">2. What do you need?</label>
+                <input
+                  id="builder-topic"
+                  class="builder__input"
+                  type="text"
+                  placeholder="e.g. Thursday appeals over $1k from Wednesday AR scan"
+                />
+                <div class="builder__chips" id="builder-presets" role="group" aria-label="Quick topics"></div>
+              </div>
+              <div class="builder__group">
+                <span class="builder__label">3. Decision verb</span>
+                <div class="builder__chips" id="builder-verbs" role="group" aria-label="Decision verb"></div>
+              </div>
+              <div class="builder__group">
+                <span class="builder__label">4. Standing guardrails</span>
+                <div class="builder__chips" id="builder-guards" role="group" aria-label="Guardrails"></div>
+              </div>
+            </div>
+            <div class="builder__output">
+              <div class="builder__output-head">
+                <span>Ready-to-paste ask</span>
+                <button class="copy-btn builder__copy" id="builder-copy" type="button">Copy ask</button>
+              </div>
+              <p class="builder__preview" id="builder-preview"></p>
+              <p class="builder__hint">
+                Tip: Paste directly into the bot thread. Every guardrail stays explicit.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="section" id="morning">
         <div class="wrap">
           <div class="section__intro">
             <h2>Weekday morning cadence</h2>
             <p>
-              One scan path. Owner Brief is the decision list. Each step includes a sample exchange.
-              Times are America/New_York.
+              One scan path. Owner Brief is the decision list. Tap any step to check it off for
+              today. Times are America/New_York.
             </p>
+            <div class="cadence-bar">
+              <span class="pill" id="cadence-progress">0 / 6 done today</span>
+              <button class="copy-btn" id="cadence-reset" type="button">Reset today</button>
+            </div>
           </div>
           <div class="cadence" id="cadence"></div>
 
@@ -194,11 +247,23 @@
           <div class="verb-grid">
             <article class="panel">
               <h3>Green verbs</h3>
-              <ul class="checklist">
-                <li><strong>Green-light</strong> — proceed on the draft path named</li>
-                <li><strong>Send / publish</strong> — human authorizes the external action</li>
-                <li><strong>Paid / hold / skip</strong> — stops sticky re-asks</li>
-                <li><strong>Route to X</strong> — CoS or specialist owns next step</li>
+              <ul class="checklist checklist--copy">
+                <li>
+                  <span><strong>Green-light</strong> — proceed on the draft path named</span>
+                  <button class="copy-btn" type="button" data-copy="Green-light the draft path named. Do not send externally yet.">Copy</button>
+                </li>
+                <li>
+                  <span><strong>Send / publish</strong> — human authorizes the external action</span>
+                  <button class="copy-btn" type="button" data-copy="Approved to send/publish as drafted.">Copy</button>
+                </li>
+                <li>
+                  <span><strong>Paid / hold / skip</strong> — stops sticky re-asks</span>
+                  <button class="copy-btn" type="button" data-copy="Handled (paid / hold / skip) — stop re-asking on this item.">Copy</button>
+                </li>
+                <li>
+                  <span><strong>Route to X</strong> — CoS or specialist owns next step</span>
+                  <button class="copy-btn" type="button" data-copy="Route to [Chief of Staff / specialist] for triage and next step.">Copy</button>
+                </li>
               </ul>
             </article>
             <article class="panel">
@@ -263,6 +328,13 @@
         <div>Draft / flag / brief · Humans approve</div>
       </div>
     </footer>
+
+    <nav class="mobile-dock" aria-label="Quick jump">
+      <a href="#builder">Builder</a>
+      <a href="#examples">Examples</a>
+      <a href="#morning">Morning</a>
+      <a href="#catalog">Catalog</a>
+    </nav>
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden>Copied</div>
 
