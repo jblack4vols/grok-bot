@@ -11,6 +11,15 @@
   const promptGrid = document.querySelector("#prompt-grid");
   const weekGrid = document.querySelector("#week-grid");
   const toast = document.querySelector("#toast");
+  const deptSwitch = document.querySelector("#dept-switch");
+  const deptGrid = document.querySelector("#dept-prompt-grid");
+  const deptSearch = document.querySelector("#dept-search");
+  const deptBlurb = document.querySelector("#dept-blurb");
+  const deptCopyAll = document.querySelector("#dept-copy-all");
+  const deptWeek = document.querySelector("#dept-week");
+  const deptUpdated = document.querySelector("#dept-updated");
+  const deptFreshness = document.querySelector("#dept-freshness");
+  const deptRefreshCopy = document.querySelector("#dept-refresh-copy");
 
   let activeRole = data.roles[0].id;
   let activeLane = "All";
@@ -453,6 +462,187 @@
     });
   }
 
+  function initDeptPrompts() {
+    if (!deptSwitch || !deptGrid || !Array.isArray(data.deptPrompts) || !data.deptPrompts.length) {
+      return;
+    }
+
+    const DEPT_STORAGE_KEY = "grokbot.deptPromptDept";
+    let activeDept = data.deptPrompts[0].id;
+    try {
+      const stored = localStorage.getItem(DEPT_STORAGE_KEY);
+      if (stored && data.deptPrompts.some((dept) => dept.id === stored)) {
+        activeDept = stored;
+      }
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+
+    function etTodayISO() {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).formatToParts(new Date());
+      const values = {};
+      parts.forEach((part) => {
+        values[part.type] = part.value;
+      });
+      return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    function parseValidISODate(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+      const [y, m, d] = iso.split("-").map(Number);
+      const date = new Date(Date.UTC(y, m - 1, d, 12));
+      if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso) {
+        return null;
+      }
+      return date;
+    }
+
+    function mondayISO(iso) {
+      const date = parseValidISODate(iso);
+      if (!date) return null;
+      const diff = (date.getUTCDay() + 6) % 7;
+      date.setUTCDate(date.getUTCDate() - diff);
+      return date.toISOString().slice(0, 10);
+    }
+
+    function fmtISO(iso) {
+      const date = parseValidISODate(iso);
+      if (!date) return "";
+      return date.toLocaleDateString("en-US", {
+        timeZone: "UTC",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    }
+
+    function renderDeptFreshness() {
+      if (!deptWeek || !deptUpdated || !deptFreshness) return;
+      const meta = data.deptPromptsMeta || {};
+      const updated = meta.updated || "";
+      const monday = mondayISO(etTodayISO());
+      const updatedMonday = mondayISO(updated);
+      deptWeek.textContent = `Week of ${fmtISO(monday)}`;
+      if (updatedMonday) {
+        deptUpdated.textContent = `Last verified ${fmtISO(updated)} · refreshes ${meta.cadenceDay || "Mondays"}`;
+        deptUpdated.hidden = false;
+        const stale = updatedMonday < monday;
+        deptFreshness.hidden = !stale;
+        if (stale) {
+          deptFreshness.textContent = `Refresh due — week of ${fmtISO(monday)} is not verified yet`;
+        }
+      } else {
+        deptUpdated.hidden = true;
+        deptFreshness.hidden = false;
+        deptFreshness.textContent = "Refresh due — no valid verified date set";
+      }
+    }
+
+    function syncDeptTabs() {
+      deptSwitch.querySelectorAll("button[data-dept]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-dept") === activeDept));
+      });
+    }
+
+    function renderDeptPrompts() {
+      const dept =
+        data.deptPrompts.find((item) => item.id === activeDept) || data.deptPrompts[0];
+      activeDept = dept.id;
+      syncDeptTabs();
+      if (deptBlurb) {
+        deptBlurb.textContent = dept.blurb || "";
+      }
+      const query = (deptSearch?.value || "").trim().toLowerCase();
+      const indexed = (dept.prompts || []).map((prompt, index) => ({
+        ...prompt,
+        num: index + 1,
+      }));
+      const filtered = query
+        ? indexed.filter((prompt) =>
+            `${prompt.title} ${prompt.bot} ${prompt.prompt}`.toLowerCase().includes(query)
+          )
+        : indexed;
+
+      if (!filtered.length) {
+        deptGrid.innerHTML = `<div class="empty">${
+          query
+            ? `No ${escapeHtml(dept.label)} prompts match that filter. Clear the filter to see all 10.`
+            : `No prompts yet for ${escapeHtml(dept.label)}.`
+        }</div>`;
+        return;
+      }
+
+      deptGrid.innerHTML = filtered
+        .map(
+          (prompt) => `
+        <article class="dept-card">
+          <div class="dept-card__meta">
+            <span class="dept-card__num">#${prompt.num}</span>
+            <span class="pill">${escapeHtml(prompt.bot)}</span>
+          </div>
+          <h3>${escapeHtml(prompt.title)}</h3>
+          <p class="dept-card__prompt">${escapeHtml(prompt.prompt)}</p>
+          <button class="copy-btn" type="button" data-copy="${escapeHtml(prompt.prompt)}">Copy prompt</button>
+        </article>
+      `
+        )
+        .join("");
+    }
+
+    deptSwitch.innerHTML = data.deptPrompts
+      .map(
+        (dept) =>
+          `<button type="button" data-dept="${escapeHtml(dept.id)}" aria-pressed="${dept.id === activeDept}">${escapeHtml(dept.label)}</button>`
+      )
+      .join("");
+
+    deptSwitch.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-dept]");
+      if (!button) return;
+      activeDept = button.getAttribute("data-dept");
+      try {
+        localStorage.setItem(DEPT_STORAGE_KEY, activeDept);
+      } catch {
+        // Ignore storage errors in private browsing.
+      }
+      renderDeptPrompts();
+    });
+
+    deptSearch?.addEventListener("input", renderDeptPrompts);
+
+    deptCopyAll?.addEventListener("click", () => {
+      const dept =
+        data.deptPrompts.find((item) => item.id === activeDept) || data.deptPrompts[0];
+      const text = (dept.prompts || [])
+        .map((prompt, index) => `${index + 1}. ${prompt.title} (@${prompt.bot})\n${prompt.prompt}`)
+        .join("\n\n");
+      copyText(text, deptCopyAll);
+    });
+
+    if (deptRefreshCopy) {
+      deptRefreshCopy.setAttribute(
+        "data-copy",
+        "Weekly Top 10 refresh for the Tristar Leadership Playbook: review this week’s newest Grok Bot releases (Newest Plugins), the knowledge log, and what each department actually used; revise the Top 10 prompts in leadership-guide/js/data.js for Owner / Exec, Finance / RCM, Billing, Referral Department, Front Desk, Ops / Clinical, Marketing / Growth, and HR; keep exactly 10 copy-ready prompts per department with correct bot names and guardrails (draft-only where required, no PHI, humans approve sends, posts, and publishes); set deptPromptsMeta.updated to today in America/New_York; then open a PR titled ‘Weekly Top 10 department prompts refresh’ for Jordan to review and merge so the live app updates."
+      );
+    }
+
+    window.addEventListener("focus", renderDeptFreshness);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        renderDeptFreshness();
+      }
+    });
+
+    renderDeptPrompts();
+    renderDeptFreshness();
+  }
+
   function initAskBuilder() {
     const botSelect = document.querySelector("#builder-bot");
     const topicInput = document.querySelector("#builder-topic");
@@ -565,6 +755,7 @@
   }
 
   renderCadence();
+  initDeptPrompts();
   initAskBuilder();
 
   weekGrid.innerHTML = data.weekPlan

@@ -42,6 +42,7 @@
           <a href="#builder">Builder</a>
           <a href="#morning">Morning</a>
           <a href="#roles">By role</a>
+          <a href="#dept-prompts">Dept Top 10</a>
           <a href="#catalog">Catalog</a>
           <a href="#rules">Rules</a>
         </nav>
@@ -53,6 +54,7 @@
             <a href="#builder">Builder</a>
             <a href="#morning">Morning</a>
             <a href="#roles">By role</a>
+            <a href="#dept-prompts">Dept Top 10</a>
             <a href="#catalog">Catalog</a>
             <a href="#rules">Rules</a>
           </div>
@@ -249,6 +251,54 @@
         </div>
       </section>
 
+      <section class="section" id="dept-prompts">
+        <div class="wrap">
+          <div class="section__intro">
+            <h2>Top 10 prompts by department</h2>
+            <p>
+              Pick your department, tap <strong>Copy prompt</strong>, and paste it straight into that
+              bot’s thread. 10 copy-ready asks each for Owner/Exec, Finance/RCM, Billing, Referral
+              Department, Front Desk, Ops/Clinical, Marketing/Growth, and HR.
+            </p>
+            <div class="dept-freshness">
+              <span class="pill" id="dept-week">This week</span>
+              <span class="pill dept-freshness__updated" id="dept-updated">Last verified this week</span>
+              <span class="pill pill--warn" id="dept-freshness" hidden>Refresh due this week</span>
+            </div>
+          </div>
+          <div class="role-switch dept-switch" id="dept-switch" role="group" aria-label="Departments"></div>
+          <div class="dept-controls">
+            <label class="visually-hidden" for="dept-search">Filter department prompts</label>
+            <input id="dept-search" type="search" placeholder="Filter prompts… try “appeal”, “referral”, or “schedule”" />
+            <button class="copy-btn dept-copy-all" id="dept-copy-all" type="button">Copy all 10</button>
+          </div>
+          <p class="dept-blurb" id="dept-blurb"></p>
+          <div class="dept-grid" id="dept-prompt-grid"></div>
+          <details class="refresh-box">
+            <summary>Weekly refresh — how this page stays current (every Monday)</summary>
+            <ul>
+              <li>
+                Every Monday, <strong>Chief of Staff</strong> (with Newest Plugins + Knowledge Log)
+                reviews new bot releases and the week’s decisions, then revises these Top 10 lists.
+              </li>
+              <li>
+                The refresh bumps the “last verified” date in <code>leadership-guide/js/data.js</code>,
+                goes through a pull request, and merging publishes it here automatically.
+              </li>
+              <li>
+                If a Monday passes without a refresh, the orange <strong>Refresh due</strong> badge
+                above appears on its own — nothing goes stale silently.
+              </li>
+            </ul>
+            <button class="copy-btn" id="dept-refresh-copy" type="button">Copy weekly refresh prompt</button>
+            <p class="refresh-box__hint">
+              Paste into Chief of Staff each Monday. Full runbook: <code>WEEKLY-REFRESH.md</code> beside
+              this page in the grok-bot repo.
+            </p>
+          </details>
+        </div>
+      </section>
+
       <section class="section" id="ask">
         <div class="wrap">
           <div class="section__intro">
@@ -350,6 +400,7 @@
 
     <nav class="mobile-dock" aria-label="Quick jump">
       <a href="#builder">Builder</a>
+      <a href="#dept-prompts">Top 10</a>
       <a href="#examples">Examples</a>
       <a href="#morning">Morning</a>
       <a href="#catalog">Catalog</a>
