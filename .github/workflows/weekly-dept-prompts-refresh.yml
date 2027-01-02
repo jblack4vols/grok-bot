@@ -1,0 +1,37 @@
+name: Weekly Top 10 department prompts refresh
+
+on:
+  schedule:
+    # Mondays 13:00 UTC (morning in America/New_York, EST or EDT)
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  weekly-refresh-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open weekly refresh issue if one is not already open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="Weekly Top 10 department prompts refresh"
+          if gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number --jq 'length' | grep -qx "0"; then
+            cat > /tmp/refresh-issue-body.md <<'EOF'
+          Weekly refresh for the **Top 10 prompts by department** section of the Tristar Leadership Playbook.
+
+          - [ ] Run the Chief of Staff weekly refresh prompt (Newest Plugins + Knowledge Log review)
+          - [ ] Revise `deptPrompts` in `leadership-guide/js/data.js` — exactly 10 prompts for each of Owner / Exec, Finance / RCM, Billing, Referral Department, Front Desk, Ops / Clinical, Marketing / Growth, and HR
+          - [ ] Bump `deptPromptsMeta.updated` to today (America/New_York) — brand spelling is **Tristar**
+          - [ ] Open a PR titled "Weekly Top 10 department prompts refresh"; merging publishes the live app
+          - [ ] Close this issue
+
+          Full runbook: `leadership-guide/WEEKLY-REFRESH.md`
+          EOF
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file /tmp/refresh-issue-body.md
+          else
+            echo "An open weekly refresh issue already exists; skipping."
+          fi

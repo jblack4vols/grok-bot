@@ -346,6 +346,159 @@ window.GROKBOT_PLAYBOOK = {
     },
   ],
 
+  deptPromptsMeta: {
+    updated: "2027-01-02",
+    cadenceDay: "Mondays",
+    ownerBot: "Chief of Staff",
+  },
+
+  deptPrompts: [
+    {
+      id: "owner",
+      label: "Owner / Exec",
+      blurb:
+        "One decision surface for cash, risk, VIP mail, and approvals. Sticky items stay held unless the picture changes.",
+      prompts: [
+        { title: "Morning clear", bot: "Weekday Owner Brief", prompt: "What needs a human yes before 9am — cash, VIP mail, and material denials — and hold every sticky item unless the cash or risk picture changed?" },
+        { title: "Needs-you digest", bot: "Channel Digest", prompt: "Give me a needs-you-first digest for Teams and Outlook. Check Sent at jblack@tristarpt.com first and skip anything already answered." },
+        { title: "VIP reply draft", bot: "VIP Mail", prompt: "Check Sent at jblack@tristarpt.com first. If this VIP is still unreplied, draft a 3-line reply — do not send." },
+        { title: "Thread triage", bot: "Chief of Staff", prompt: "Triage this thread: route content to Social Media, denials to Denial Management, and vendor quotes to Vendor Savings. Status report only here — never approve or publish from CoS." },
+        { title: "Material denial call", bot: "Denial Management", prompt: "Green-light coding review then appeal on this >$1k denial. Hold the write-off. Do not email the payer until I approve the final packet." },
+        { title: "Payment deltas", bot: "Payment Watch", prompt: "Paid invoice [invoice number] — stop re-flagging it. Give me 4pm payment deltas only." },
+        { title: "Deadline watch", bot: "Deadline & Obligations Bot", prompt: "Which lease, insurance, loan, or payer notice windows close this quarter? Flag auto-renew deadlines early." },
+        { title: "Inbox hygiene", bot: "Owner Inbox", prompt: "Show the full proposed Archive/unsubscribe list above seq 109 first. Never permanently delete, unsubscribe, or touch the billing mailbox." },
+        { title: "Roster cap check", bot: "Roster", prompt: "Are we over the 50-bot cap, and which unfinished shells or duplicate bots should I cut? Recommend only — I’ll remove them in the sidebar." },
+        { title: "Weekly decisions", bot: "Knowledge Log", prompt: "What decisions, shipped work, and standing preferences changed this week? No secrets, PHI, customer data, or private messages." },
+      ],
+    },
+    {
+      id: "finance",
+      label: "Finance / RCM",
+      blurb:
+        "Cash and margin leadership: five RCM seats, draft-only payer work, and numbers bots must never invent.",
+      prompts: [
+        { title: "Overnight recovery", bot: "Overnight", prompt: "What’s new recovered overnight? List unmatched Letter IDs and any positive WO PLBs. Queue only — no Prompt post, no mail, no payer contact." },
+        { title: "RCM morning package", bot: "Multi-Bot Orchestration", prompt: "Give me the RCM morning package for the 8:30 brief across the five RCM seats only. Cite the fleet — do not re-pull PLB or invent extra seats." },
+        { title: "Exception flags", bot: "Remittance Digest", prompt: "Flag underpay, write-off, and timed-units versus minutes exceptions from Overnight’s queue. Escalate coding issues — do not duplicate the 7am digest." },
+        { title: "Appeal worklist", bot: "Denial Management", prompt: "Build Thursday’s appeal worklist for denials over $1k from Wednesday’s AR scan. Packets stay draft-only — no payer email until green-lit." },
+        { title: "CFO scoreboard", bot: "Tristar CFO", prompt: "Weekly scoreboard: cash, labor ratio, DSCR, and the one denial pattern that actually moved this week. Invent no balances — flag unknowns." },
+        { title: "AR aging narrative", bot: "Financial Ops", prompt: "Give me this week’s AR aging narrative versus last week by bucket and payer. Aggregates only — no patient names or PHI." },
+        { title: "EBITDA levers", bot: "EBITDA Analyst", prompt: "EBITDA levers this week: show rate, visits per hour, payer yield, and labor ratio. Labor target is 50–55% — call out the exact problem line if we are near 58%." },
+        { title: "Relapse watch", bot: "Exception", prompt: "Page only if a tracked denial pattern relapses toward threshold or AR goes silent. No routine BI dump." },
+        { title: "Contract renewals", bot: "Payer Contracts", prompt: "Monthly contract digest: flag renewals inside 30 days or past due only. Never invent dates, and do not ping UHC — we are not in-network with UHC." },
+        { title: "Spend savings", bot: "Vendor Savings", prompt: "Surface evidence-backed SAVE findings only for clinic leads. Hold all vendor contact until Jordan gives the go-ahead." },
+      ],
+    },
+    {
+      id: "billing",
+      label: "Billing",
+      blurb:
+        "Day-to-day claim and remit execution. Queue and draft work only — humans post, resubmit, and contact payers.",
+      prompts: [
+        { title: "Claim scrub queue", bot: "CRM", prompt: "Run today’s claim-scrub hygiene pass: show ready-to-bill claims with missing charges, demographics, or authorization issues by clinic. Hold incomplete claims from billing." },
+        { title: "Unmatched remits", bot: "Overnight", prompt: "What’s new recovered overnight? List unmatched Letter IDs and positive WO PLBs. Queue only — do not post to Prompt, send mail, or contact payers." },
+        { title: "Denial worklist by payer", bot: "Denial Management", prompt: "Build today’s denial worklist grouped by payer and root cause, largest dollars first, with a draft next step for each. Packets stay draft-only." },
+        { title: "Timely-filing watch", bot: "Denial Management", prompt: "List claims approaching timely-filing limits in the next 30 days by payer, largest dollars first. Aggregates in chat — worklist stays in Prompt, no PHI here." },
+        { title: "Payment variance flags", bot: "Remittance Digest", prompt: "Flag underpayments, write-offs, and timed-units versus minutes exceptions from the latest remittances, with dollar impact by payer. Escalate coding issues." },
+        { title: "90+ day AR focus", bot: "Financial Ops", prompt: "Show 90+ day AR by payer and clinic with the top drivers and draft follow-up steps. Aggregates only — no patient names." },
+        { title: "Appeal packets", bot: "Denial Management", prompt: "Draft appeal packets for the top 5 denials over $1k: root cause, supporting records checklist, and draft letter. Do not send to payers." },
+        { title: "Corrected claims", bot: "Denial Management", prompt: "Prepare corrected-claim packets for the coding errors you flagged today. Draft only — I will approve any resubmission or payer contact." },
+        { title: "Unbilled visits sweep", bot: "CRM", prompt: "List unbilled or held visits older than 3 days by clinic and reason, then draft the clean-up worklist. Do not bill anything." },
+        { title: "Friday billing closeout", bot: "Multi-Bot Orchestration", prompt: "Friday billing closeout across the five RCM seats: unbilled holds, unmatched letters, denial drafts awaiting approval, and cash recovered. Nothing posted to Prompt." },
+      ],
+    },
+    {
+      id: "referral",
+      label: "Referral Department",
+      blurb:
+        "Every referral tracked from intake to arrival: complete packets, verified benefits, scheduled fast, nothing stalled silently.",
+      prompts: [
+        { title: "Intake completeness", bot: "CRM", prompt: "Show new referrals by clinic that are missing diagnosis/orders, demographics, or insurance. Counts in chat, worklist in Prompt — no PHI in the summary." },
+        { title: "Stalled referrals", bot: "CRM", prompt: "List referrals untouched for more than 2 business days by clinic and referring source, oldest first, with the likely blocker for each." },
+        { title: "Missing-info chase drafts", bot: "CRM", prompt: "Draft referring-office follow-ups for incomplete referrals, naming exactly what is missing. Hold every send for human approval." },
+        { title: "Verify before scheduling", bot: "CRM", prompt: "Flag referrals not yet benefit- and authorization-verified so they are not scheduled blind. Show the verification worklist by clinic." },
+        { title: "Unscheduled referrals", bot: "CRM", prompt: "List verified referrals still unscheduled after 3 days, largest access risk first, and draft the scheduling worklist. Do not contact patients." },
+        { title: "Referral funnel", bot: "Bi Reporting", prompt: "This week’s referral funnel by clinic: received, verified, scheduled, arrived. Show counts and conversion, and call out the biggest drop-off." },
+        { title: "Top referral sources", bot: "Bi Reporting", prompt: "Referrals and arrivals by referring provider/source this month versus last month, by clinic. Facts only — no invented rankings." },
+        { title: "Urgent handoff", bot: "Chief of Staff", prompt: "Route any clinically urgent referral question straight to the clinical lead now. You must not triage clinically — just flag, route, and confirm receipt." },
+        { title: "New provider welcome packet", bot: "CRM", prompt: "Draft a welcome packet for a new referring office: how to refer, what we need, insurance steps, and clinic contacts. Hold for human approval before sending." },
+        { title: "Friday referral closeout", bot: "Chief of Staff", prompt: "Friday referral closeout: backlog counts by clinic, stalled items with owners and next steps, and anything to escalate Monday 8am." },
+      ],
+    },
+    {
+      id: "frontdesk",
+      label: "Front Desk",
+      blurb:
+        "A smooth front door for all 8 clinics: verified, ready patients and a clean schedule — humans handle every patient conversation.",
+      prompts: [
+        { title: "Morning readiness", bot: "CRM", prompt: "Morning front-door snapshot by clinic: unverified benefits, incomplete registrations, and authorization risks for today’s schedule. Staff worklist only, no PHI in chat." },
+        { title: "Check-in fixes", bot: "CRM", prompt: "List today’s arrivals likely to stall check-in — missing insurance, ID, forms, or demographics — so front desk can fix them before the visit." },
+        { title: "Today’s schedule picture", bot: "Bi Reporting", prompt: "Today by clinic: scheduled, arrived, late, and no-shows so far. Define arrival_rate before calling any clinic a problem." },
+        { title: "Fill open slots", bot: "CRM", prompt: "Build a waitlist outreach list for open slots in the next 48 hours by clinic. Humans make every patient contact — draft talk tracks only." },
+        { title: "Reminder drafts", bot: "CRM", prompt: "Draft appointment reminder and no-show rebooking messages from approved templates for today’s list. Hold all sends for human approval." },
+        { title: "Collect-at-check-in flags", bot: "CRM", prompt: "Flag visits where a copay or estimate should be handled at check-in, with a short approved talk track. Humans handle every money conversation." },
+        { title: "Unworked tasks", bot: "CRM", prompt: "Show the oldest unworked front-desk tasks and messages by clinic with a proposed owner and next step for each. No patient details in the summary." },
+        { title: "First-visit readiness", bot: "CRM", prompt: "List first visits in the next 2 days missing forms, insurance, or authorization verification so tomorrow does not stall at the desk." },
+        { title: "Arrival bottlenecks", bot: "Bi Reporting", prompt: "Where are check-in bottlenecks by clinic and time of day this week? Aggregates only, and define every metric you use." },
+        { title: "End-of-day closeout", bot: "Chief of Staff", prompt: "End-of-day front-desk closeout: unresolved check-ins, tomorrow’s unverified list, and staffing gaps by clinic for the morning huddle." },
+      ],
+    },
+    {
+      id: "ops",
+      label: "Ops / Clinical",
+      blurb:
+        "Clinic hygiene and clinical throughput: unsigned work, expiring auths, documentation gaps, and SOPs leaders can enforce.",
+      prompts: [
+        { title: "Unsigned POC chase", bot: "Prompt EMR Night Shift", prompt: "Work only Documents > Unsigned. Re-fax at day 10 and day 20, then phone escalate. Flag any chart write for human approval — aggregates only in the digest." },
+        { title: "Expiring auths", bot: "Prompt EMR Night Shift", prompt: "List authorizations expiring in the next 14 days by clinic so teams can act before visits stall. Flag chart writes for approval." },
+        { title: "Daily BI scorecard", bot: "Bi Reporting", prompt: "Weekday BI scorecard: volume, collections, denials, and clinic outliers. Define arrival_rate before escalating underperformance." },
+        { title: "Charge-capture gaps", bot: "CRM", prompt: "Show charge-capture and documentation gaps by clinic that could stall billing, with the owner and next step for each. No PHI in summaries." },
+        { title: "Soft-collections outliers", bot: "Bi Reporting", prompt: "Which clinics had the biggest soft-collections or copay-capture drop this week? Aggregates only — no PHI." },
+        { title: "Credentialing due-soon", bot: "Credentialing", prompt: "Weekly BCBS, CPR, and CAQH due-soon list from Therapist Roster. Ops-only — exclude Jordan and Morgan from pings." },
+        { title: "RTM Friday brief", bot: "RTM Billing", prompt: "Friday RTM brief: activity, coverage, and billed versus collected by clinic and provider. Aggregates only — never enroll or bill patients." },
+        { title: "Visit and labor snapshot", bot: "Tristar MCP Bot", prompt: "Visits and labor by clinic for this week versus last week. Lookup only — do not write schedules." },
+        { title: "SOP refresh", bot: "Process Documenter", prompt: "Refresh the [workflow name] SOP from how clinics actually work today: triggers, steps, owners, and escalation. Draft only for leader approval." },
+        { title: "Bottleneck routing", bot: "Chief of Staff", prompt: "Route this clinic bottleneck to CRM and Process Documenter and bring back a 3-bullet status only. Approvals happen in the specialist threads." },
+      ],
+    },
+    {
+      id: "marketing",
+      label: "Marketing / Growth",
+      blurb:
+        "Draft everywhere, publish nowhere alone. Rotate clinics, keep the clinical voice, and clear every publish with a human.",
+      prompts: [
+        { title: "Weekly social batch", bot: "Social Media", prompt: "Draft 3–5 LinkedIn/Facebook posts for this week. Rotate Bean Station, Newport, then Jefferson City. Keep a clinical voice and do not publish." },
+        { title: "Syndication", bot: "Social Media Post All", prompt: "Syndicate this approved Facebook post to LinkedIn (company Page), Instagram, TikTok, Google Business Profile, and YouTube @tristarpt — skip Nextdoor." },
+        { title: "YouTube plan", bot: "YouTube Growth", prompt: "Plan 1 long-form video and 2 Shorts this week for @tristarpt focused on RC/TKA recovery in a clinical voice. Draft titles and outlines only." },
+        { title: "SEO & NAP audit", bot: "Website & SEO Bot", prompt: "Audit tristarpt.com NAP consistency, clinic hours, and footer tel: links across all 8 East Tennessee locations. Report mismatches only." },
+        { title: "Occ Med prospects", bot: "Occ Med Research", prompt: "Find Workers’ Comp and Occ Med employer prospects near Morristown first, Maryville second. Include public HR or safety contacts where available." },
+        { title: "Competitor pulse", bot: "Stalk Bot", prompt: "Run a competitor dossier pulse on our East Tennessee PT shortlist. Facts only — no invented rankings or claims." },
+        { title: "Specialty series", bot: "Social Media", prompt: "Draft a 3-post educational series on [Dry Needling / Pelvic Floor / Vestibular / Sports Rehab] for [clinic]. Clinical voice, draft-only — do not publish." },
+        { title: "Review repurpose", bot: "Social Media", prompt: "Turn approved, de-identified patient win themes into 2 Facebook graphics and 1 LinkedIn post. No PHI, and do not publish." },
+        { title: "Event promo pack", bot: "Social Media", prompt: "Draft captions and a Short/Reel script for [event] at Tristar [clinic]. Prepare copy only — wait for human publish approval." },
+        { title: "Friday content status", bot: "Chief of Staff", prompt: "Friday 4pm content status across Social Media, YouTube Growth, and Website & SEO Bot: drafted, waiting on approval, and shipped." },
+      ],
+    },
+    {
+      id: "hr",
+      label: "HR",
+      blurb:
+        "People-operations support only: bots draft checklists, trackers, and summaries — humans make every hiring, pay, and personnel decision.",
+      prompts: [
+        { title: "License & cert due-soon", bot: "Credentialing", prompt: "Weekly due-soon list for TN licenses, BCBS, CPR, and CAQH from Therapist Roster, by clinic. HR/ops only — exclude Jordan and Morgan from pings." },
+        { title: "Hiring pipeline", bot: "Job Finder", prompt: "Summarize active candidates by role, clinic, and stage, with drafted next follow-up steps. Do not contact candidates or make hiring recommendations." },
+        { title: "Job post draft", bot: "Job Finder", prompt: "Draft a job post and structured interview scorecard for [role] at [clinic]. Hold publishing and all candidate contact for human approval." },
+        { title: "Onboarding checklist", bot: "Staff Grokbot", prompt: "Draft a 30/60/90-day onboarding checklist for a new [role]: systems access, shadowing, compliance tasks, and owners for each step. Draft only." },
+        { title: "Compliance training tracker", bot: "Credentialing", prompt: "Show overdue or incomplete staff trainings by clinic as counts only, and draft a reminder for clinic leads. Hold sends for human approval — no sensitive details in chat." },
+        { title: "Staffing gaps", bot: "Tristar MCP Bot", prompt: "Headcount, open roles, and visit demand by clinic this week. Flag understaffed clinics with aggregates only — no personnel recommendations." },
+        { title: "PTO coverage watch", bot: "Chief of Staff", prompt: "Summarize upcoming PTO by clinic as dates and counts only (no reasons), flag coverage gaps, and route the plan to clinic leads for approval." },
+        { title: "File completeness audit", bot: "Staff Grokbot", prompt: "Audit employee file completeness as counts by document type and clinic — missing docs or signatures only, no sensitive contents in the summary." },
+        { title: "Review packet drafts", bot: "Chief of Staff", prompt: "Draft performance-review packet outlines from documented goals and metrics only. Managers complete and decide — bots make no ratings or recommendations." },
+        { title: "Handbook SOP drafts", bot: "Process Documenter", prompt: "Turn [policy or handbook update] into a clean staff SOP draft with effective steps and owners. Hold publishing for leader approval." },
+      ],
+    },
+  ],
+
   weekPlan: [
     {
       day: "Mon",
