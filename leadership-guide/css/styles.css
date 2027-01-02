@@ -1,17 +1,17 @@
 :root {
-  --ink: #101714;
-  --ink-soft: #2a3530;
-  --muted: #5d6b64;
-  --line: #c9d2cc;
-  --paper: #f3f5f2;
+  --ink: #14171a;
+  --ink-soft: #2b3137;
+  --muted: #596169;
+  --line: #dde1e6;
+  --paper: #f7f8fa;
   --panel: #ffffff;
-  --forest: #154734;
-  --forest-deep: #0c2b20;
-  --leaf: #2f7a5b;
-  --signal: #b45309;
-  --signal-soft: #f6e7d4;
-  --calm: #dce8e1;
-  --shadow: 0 18px 50px rgba(16, 23, 20, 0.12);
+  --forest: #181c20;
+  --forest-deep: #0d1013;
+  --leaf: #f86b12;
+  --signal: #d45507;
+  --signal-soft: #fff1e6;
+  --calm: #fff3e9;
+  --shadow: 0 18px 50px rgba(13, 16, 19, 0.12);
   --radius: 18px;
   --max: 1120px;
   --font-display: "Bricolage Grotesque", "Avenir Next", sans-serif;
@@ -32,9 +32,9 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(circle at 12% -10%, rgba(47, 122, 91, 0.16), transparent 36%),
-    radial-gradient(circle at 88% 8%, rgba(180, 83, 9, 0.08), transparent 28%),
-    linear-gradient(180deg, #e8ece8 0%, var(--paper) 28%, #eef2ef 100%);
+    radial-gradient(circle at 12% -10%, rgba(248, 107, 18, 0.11), transparent 36%),
+    radial-gradient(circle at 88% 8%, rgba(20, 23, 26, 0.06), transparent 28%),
+    linear-gradient(180deg, #f2f4f7 0%, var(--paper) 28%, #f4f5f7 100%);
   font-family: var(--font-body);
   font-size: 17px;
   line-height: 1.55;
@@ -75,8 +75,8 @@ input {
   top: 0;
   z-index: 40;
   backdrop-filter: blur(14px);
-  background: rgba(243, 245, 242, 0.82);
-  border-bottom: 1px solid rgba(201, 210, 204, 0.7);
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 2px solid var(--leaf);
 }
 
 .site-header__inner,
@@ -103,15 +103,31 @@ input {
   letter-spacing: -0.03em;
 }
 
-.brand-mark__glyph {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.65rem;
-  background: linear-gradient(145deg, var(--leaf), var(--forest-deep));
-  color: white;
+.brand-mark__emblem {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgba(248, 107, 18, 0.28);
+}
+
+.brand-mark__text {
   display: grid;
-  place-items: center;
-  font-size: 0.85rem;
+  line-height: 1.05;
+}
+
+.brand-mark__text strong {
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+
+.brand-mark__text small {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--leaf);
 }
 
 .nav-links {
@@ -200,8 +216,8 @@ input {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(12, 43, 32, 0.28) 0%, rgba(12, 43, 32, 0.18) 35%, rgba(12, 43, 32, 0.88) 100%),
-    linear-gradient(90deg, rgba(12, 43, 32, 0.55), transparent 55%);
+    linear-gradient(180deg, rgba(13, 16, 19, 0.32) 0%, rgba(13, 16, 19, 0.22) 35%, rgba(13, 16, 19, 0.9) 100%),
+    linear-gradient(90deg, rgba(13, 16, 19, 0.65), rgba(248, 107, 18, 0.12) 60%, transparent 100%);
 }
 
 .hero__content {
@@ -261,9 +277,15 @@ input {
 }
 
 .button--primary {
-  background: white;
-  color: var(--forest-deep);
+  background: var(--leaf);
+  color: white;
   font-weight: 700;
+  box-shadow: 0 8px 22px rgba(248, 107, 18, 0.35);
+}
+
+.button--primary:hover,
+.button--primary:focus-visible {
+  background: var(--signal);
 }
 
 .button--ghost {
@@ -327,7 +349,7 @@ input {
 }
 
 .panel--signal {
-  background: linear-gradient(160deg, #9a4a0f, #6b3208);
+  background: linear-gradient(160deg, var(--leaf), #c84e05);
   color: white;
   border: 0;
 }
@@ -652,7 +674,7 @@ input {
   padding: 1.1rem 1.25rem;
   border-radius: var(--radius);
   background: var(--calm);
-  border: 1px solid rgba(47, 122, 91, 0.18);
+  border: 1px solid rgba(248, 107, 18, 0.24);
 }
 
 .example-strip strong {
@@ -754,8 +776,8 @@ input {
 }
 
 .bubble--you {
-  background: rgba(21, 71, 52, 0.06);
-  border-color: rgba(21, 71, 52, 0.18);
+  background: rgba(248, 107, 18, 0.06);
+  border-color: rgba(248, 107, 18, 0.24);
 }
 
 .bubble__who {
@@ -821,7 +843,7 @@ input {
 
 .prompt-side--good {
   background: var(--calm);
-  border: 1px solid rgba(47, 122, 91, 0.22);
+  border: 1px solid rgba(248, 107, 18, 0.26);
 }
 
 .prompt-side__label {
@@ -877,7 +899,7 @@ input {
 
 .bubble .copy-btn {
   color: var(--forest);
-  border-color: rgba(21, 71, 52, 0.28);
+  border-color: rgba(248, 107, 18, 0.35);
 }
 
 .week-grid {
@@ -943,7 +965,7 @@ input {
 
 .bot-card__actions .copy-btn {
   color: var(--forest);
-  border-color: rgba(21, 71, 52, 0.28);
+  border-color: rgba(248, 107, 18, 0.35);
   flex-shrink: 0;
 }
 
@@ -974,7 +996,7 @@ input {
   top: 0.75rem;
   right: 0.75rem;
   color: var(--forest);
-  border-color: rgba(21, 71, 52, 0.28);
+  border-color: rgba(248, 107, 18, 0.35);
 }
 
 .ask span {
@@ -1121,8 +1143,8 @@ input {
 }
 
 .cadence-item--done {
-  background: #edf4ef;
-  border-color: rgba(21, 71, 52, 0.35);
+  background: #fff6ef;
+  border-color: rgba(248, 107, 18, 0.35);
 }
 
 .cadence-item--done strong {
@@ -1177,8 +1199,20 @@ input {
 .site-footer__inner {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
+}
+
+.site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.site-footer__brand img {
+  height: 2.35rem;
+  width: auto;
 }
 
 @keyframes rise-in {
@@ -1252,7 +1286,8 @@ input {
     gap: 0.35rem;
     padding: 0.4rem;
     border-radius: 999px;
-    background: rgba(12, 43, 32, 0.94);
+    background: rgba(13, 16, 19, 0.95);
+    border: 1px solid rgba(248, 107, 18, 0.38);
     backdrop-filter: blur(12px);
     box-shadow: var(--shadow);
   }
